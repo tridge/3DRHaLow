@@ -37,6 +37,11 @@ CSRCS += \
 	atcmd_user.c
 endif
 
+ifeq ($(CONFIG_ATCMD_SIK),y)
+CSRCS += \
+	atcmd_sik.c
+endif
+
 ifeq ($(CONFIG_ATCMD_INTERNAL),y)
 CSRCS += \
 	atcmd_internal.c

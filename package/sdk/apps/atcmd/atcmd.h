@@ -431,6 +431,9 @@ extern int atcmd_msg_vsnprint (int type, char *buf, int len, const char *fmt, va
 #include "atcmd_wifi.h"
 #include "atcmd_socket.h"
 #include "atcmd_user.h"
+#ifdef CONFIG_ATCMD_SIK
+#include "atcmd_sik.h"
+#endif
 
 #if defined(CONFIG_ATCMD_INTERNAL)
 #include "atcmd_internal.h"

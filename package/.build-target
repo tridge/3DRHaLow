@@ -1,0 +1,3 @@
+MAKEFILE = nrc7394.sdk.release
+ALIAS = ATCMD_UART+2M+noucode
+PARAM := --

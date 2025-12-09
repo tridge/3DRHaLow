@@ -1327,6 +1327,21 @@ static void atcmd_process_command (char *cmd, int len)
 		}
 	}
 
+#ifdef CONFIG_ATCMD_SIK
+	// Check SiK compatibility layer first (for ArduPilot/Mission Planner)
+	// If SiK handler processes the command, return early
+	if (len >= 2)
+	{
+		int sik_ret = _atcmd_sik_override_handler(cmd, len);
+		if (sik_ret >= 0)
+		{
+			// SiK command was handled
+			return;
+		}
+		// If sik_ret == -1, continue with normal processing
+	}
+#endif
+
 	switch (len)
 	{
 		case 2:
