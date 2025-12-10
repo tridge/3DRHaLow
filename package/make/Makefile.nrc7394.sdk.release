@@ -283,6 +283,7 @@ DEFINE 				+= -DEXCLUDE_FDK_MAC
 #// Common Tool
 #// --------------------------------------------------
 CC					=	$(PREFIX)g++
+GCC					=	$(PREFIX)gcc
 AS					=	$(PREFIX)g++
 AR					=	$(PREFIX)ar
 CP					=	$(PREFIX)objcopy
