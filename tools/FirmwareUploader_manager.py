@@ -91,6 +91,20 @@ def error_and_exit(message):
 	LOG_ERROR(message)
 	sys.exit(1)
 
+def print_progress_bar(current, total, bar_length=40):
+	"""Print a progress bar to stderr."""
+	if SILENCE_LOG:
+		return
+	percent = current / total if total > 0 else 1.0
+	filled = int(bar_length * percent)
+	bar = '=' * filled + '-' * (bar_length - filled)
+	size_kb = current / 1024
+	total_kb = total / 1024
+	sys.stderr.write('\r[%s] %.1f%% (%.1f/%.1f KB)' % (bar, percent * 100, size_kb, total_kb))
+	sys.stderr.flush()
+	if current >= total:
+		sys.stderr.write('\n')
+
 def checksum(b):
 	return (~sum(b) & 0xff)
 
@@ -159,6 +173,7 @@ def cmd_store_mem_req(uart, address, data):
 
 def cmd_store_mem_file(uart, address, file_path):
 	file_size = os.path.getsize(file_path)
+	bytes_sent = 0
 	with open(file_path, "rb") as f:
 		while True:
 			chunk = f.read(PAYLOAD_MAX)
@@ -167,6 +182,8 @@ def cmd_store_mem_file(uart, address, file_path):
 				break
 			cmd_store_mem_req(uart, address, chunk)
 			address += chunk_size
+			bytes_sent += chunk_size
+			print_progress_bar(bytes_sent, file_size)
 
 def cmd_run(uart, address):
 	res = query_simple(uart, PROT_RUN, None, address, 0, None)
@@ -188,6 +205,7 @@ def cmd_store_flash_file(uart, address, file_path):
 	max_file_size = cmd_sf_get_max_fw_size(uart, address)
 	if max_file_size < file_size:
 		error_and_exit("The binary size (%d bytes) is larger than the available size (%d bytes)." % (file_size, max_file_size))
+	bytes_sent = 0
 	with open(file_path, "rb") as f:
 		while True:
 			chunk = f.read(PAYLOAD_MAX)
@@ -196,6 +214,8 @@ def cmd_store_flash_file(uart, address, file_path):
 				break
 			cmd_store_flash_req(uart, address, chunk)
 			address += chunk_size
+			bytes_sent += chunk_size
+			print_progress_bar(bytes_sent, file_size)
 
 def cmd_store_fw_info(uart, length, crc):
 	payload = struct.pack('<II', length, crc)
